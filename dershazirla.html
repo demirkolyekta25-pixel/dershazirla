@@ -1,0 +1,1196 @@
+
+
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sınav Sorusu Hazırlama Programı</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Times New Roman', serif;
+            background: #f0f0f0 url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100"><rect width="100" height="100" fill="%23f0f0f0"/><circle cx="10" cy="10" r="1" fill="%23ddd"/><circle cx="50" cy="50" r="1" fill="%23ddd"/><circle cx="90" cy="90" r="1" fill="%23ddd"/></svg>') repeat;
+            min-height: 100vh;
+            padding: 20px;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 1fr 400px;
+            gap: 20px;
+        }
+
+        .left-panel {
+            background: #fff;
+            border: 2px solid #999;
+            border-radius: 0;
+            box-shadow: 3px 3px 8px rgba(0,0,0,0.3);
+        }
+
+        .header {
+            background: linear-gradient(to bottom, #e8e8e8, #d0d0d0);
+            border-bottom: 2px solid #999;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.2em;
+            color: #333;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.3);
+            font-weight: bold;
+        }
+
+        .header p {
+            font-size: 1em;
+            color: #666;
+            margin-top: 5px;
+        }
+
+        .main-content {
+            padding: 25px;
+        }
+
+        .form-section {
+            background: #fafafa;
+            border: 1px solid #ccc;
+            margin-bottom: 20px;
+            padding: 20px;
+        }
+
+        .form-section h2 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 1.3em;
+            border-bottom: 1px solid #ccc;
+            padding-bottom: 5px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        input, textarea, select {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #999;
+            font-family: 'Times New Roman', serif;
+            font-size: 14px;
+        }
+
+        input:focus, textarea:focus, select:focus {
+            outline: none;
+            border-color: #666;
+            background: #ffffcc;
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        .options-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .option-input {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn {
+            background: linear-gradient(to bottom, #f0f0f0, #d0d0d0);
+            border: 1px solid #999;
+            padding: 8px 16px;
+            font-family: 'Times New Roman', serif;
+            font-weight: bold;
+            cursor: pointer;
+            margin: 5px;
+        }
+
+        .btn:hover {
+            background: linear-gradient(to bottom, #e0e0e0, #c0c0c0);
+        }
+
+        .btn:active {
+            background: linear-gradient(to bottom, #c0c0c0, #a0a0a0);
+        }
+
+        .btn-primary {
+            background: linear-gradient(to bottom, #4a90e2, #357abd);
+            color: white;
+            border-color: #357abd;
+        }
+
+        .btn-danger {
+            background: linear-gradient(to bottom, #e74c3c, #c0392b);
+            color: white;
+            border-color: #c0392b;
+        }
+
+        .image-upload {
+            margin-top: 10px;
+        }
+
+        .space-control {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .questions-list {
+            margin-top: 20px;
+        }
+
+        .question-item {
+            background: #fff;
+            border: 1px solid #999;
+            margin-bottom: 15px;
+            padding: 15px;
+        }
+
+        .question-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+            border-bottom: 1px solid #ccc;
+            padding-bottom: 5px;
+        }
+
+        .question-number {
+            background: #333;
+            color: white;
+            padding: 4px 8px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .right-panel {
+            background: #fff;
+            border: 2px solid #999;
+            box-shadow: 3px 3px 8px rgba(0,0,0,0.3);
+            height: fit-content;
+            position: sticky;
+            top: 20px;
+        }
+
+        .preview-header {
+            background: linear-gradient(to bottom, #e8e8e8, #d0d0d0);
+            border-bottom: 2px solid #999;
+            padding: 15px;
+            text-align: center;
+            font-weight: bold;
+        }
+
+        .exam-preview {
+            padding: 15px;
+            background: white;
+            font-family: 'Times New Roman', serif;
+            font-size: 11px;
+            line-height: 1.6;
+            max-height: 600px;
+            overflow-y: auto;
+            border: 1px solid #ccc;
+        }
+
+        .exam-header {
+            text-align: center;
+            margin-bottom: 25px;
+            border-bottom: 3px double #000;
+            padding-bottom: 15px;
+        }
+
+        .exam-title {
+            font-size: 14px;
+            font-weight: bold;
+            margin-bottom: 15px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .exam-info {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 5px;
+            font-size: 10px;
+        }
+
+        .student-info {
+            text-align: right;
+        }
+
+        .preview-question {
+            margin-bottom: 15px;
+            page-break-inside: avoid;
+        }
+
+        .preview-question-text {
+            margin-bottom: 10px;
+            font-weight: bold;
+            font-size: 11px;
+        }
+
+        .preview-options {
+            margin-left: 20px;
+            font-size: 10px;
+        }
+
+        .preview-option {
+            margin-bottom: 8px;
+            line-height: 1.5;
+        }
+
+        .answer-space {
+            border-bottom: 1px solid #333;
+            margin: 8px 0;
+            height: 18px;
+        }
+
+        .question-image {
+            max-width: 200px;
+            margin: 10px 0;
+            border: 1px solid #ccc;
+        }
+
+        .signature {
+            position: fixed;
+            bottom: 10px;
+            left: 15px;
+            font-family: 'Brush Script MT', cursive;
+            font-size: 14px;
+            color: #666;
+            font-style: italic;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.1);
+        }
+
+        .tf-options {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+            margin-top: 10px;
+        }
+
+        .tf-option {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 15px;
+            border: 1px solid #999;
+            background: #f9f9f9;
+            cursor: pointer;
+        }
+
+        .tf-option:hover {
+            background: #eeeeee;
+        }
+
+        .tf-option input[type="radio"] {
+            width: auto;
+        }
+
+        .tf-circle {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 25px;
+            height: 25px;
+            border: 2px solid #333;
+            border-radius: 50%;
+            font-weight: bold;
+            margin-right: 10px;
+        }
+
+        .fill-answer-input {
+            margin-top: 10px;
+        }
+
+        @media print {
+            body { background: white; }
+            .left-panel, .right-panel { box-shadow: none; }
+            .signature { display: none; }
+        }
+
+        @media (max-width: 1200px) {
+            .container {
+                grid-template-columns: 1fr;
+            }
+            .right-panel {
+                position: relative;
+                top: 0;
+            }
+        }
+    </style>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+</head>
+<body>
+    <div class="container">
+        <div class="left-panel">
+            <div class="header">
+                <h1>Sınav Sorusu Hazırlama Programı</h1>
+                <p>Öğretmenler için sınav hazırlama aracı</p>
+            </div>
+
+            <div class="main-content">
+                <div class="form-section">
+                    <h2>Sınav Bilgileri</h2>
+                    <div class="form-group">
+                        <label for="schoolName">Okul Adı:</label>
+                        <input type="text" id="schoolName" placeholder="Okul adını girin">
+                    </div>
+                    <div class="form-group">
+                        <label for="examTitle">Sınav Başlığı:</label>
+                        <input type="text" id="examTitle" placeholder="Sınav başlığını girin">
+                    </div>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                        <div class="form-group">
+                            <label for="examClass">Sınıf:</label>
+                            <input type="text" id="examClass" placeholder="Sınıf bilgisini girin">
+                        </div>
+                        <div class="form-group">
+                            <label for="examDate">Tarih:</label>
+                            <input type="date" id="examDate">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="teacherName">Öğretmen:</label>
+                        <input type="text" id="teacherName" placeholder="Öğretmen adını girin">
+                    </div>
+                </div>
+
+                <div class="form-section">
+                    <h2>Soru Ekle</h2>
+                    <div class="form-group">
+                        <label for="questionText">Soru Metni:</label>
+                        <textarea id="questionText" placeholder="Sorunuzu buraya yazın..."></textarea>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="questionImage">Soru Resmi (isteğe bağlı):</label>
+                        <input type="file" id="questionImage" accept="image/*" class="image-upload">
+                    </div>
+                    
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                        <div class="form-group">
+                            <label for="questionType">Soru Tipi:</label>
+                            <select id="questionType" onchange="toggleOptions()">
+                                <option value="multiple">Çoktan Seçmeli</option>
+                                <option value="essay">Açık Uçlu</option>
+                                <option value="truefalse">Doğru/Yanlış</option>
+                                <option value="fill">Boşluk Doldurma</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="questionPoints">Puan:</label>
+                            <input type="number" id="questionPoints" placeholder="10" min="1" value="10">
+                        </div>
+                    </div>
+
+                    <div id="multipleOptions" class="form-group">
+                        <label>Seçenekler:</label>
+                        <div class="options-container">
+                            <div class="option-input">
+                                <input type="radio" name="correctAnswer" value="A" id="correctA">
+                                <label for="optionA">A)</label>
+                                <input type="text" id="optionA" placeholder="A seçeneği">
+                            </div>
+                            <div class="option-input">
+                                <input type="radio" name="correctAnswer" value="B" id="correctB">
+                                <label for="optionB">B)</label>
+                                <input type="text" id="optionB" placeholder="B seçeneği">
+                            </div>
+                            <div class="option-input">
+                                <input type="radio" name="correctAnswer" value="C" id="correctC">
+                                <label for="optionC">C)</label>
+                                <input type="text" id="optionC" placeholder="C seçeneği">
+                            </div>
+                            <div class="option-input">
+                                <input type="radio" name="correctAnswer" value="D" id="correctD">
+                                <label for="optionD">D)</label>
+                                <input type="text" id="optionD" placeholder="D seçeneği">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="trueFalseOptions" class="form-group" style="display: none;">
+                        <label>Doğru Cevap:</label>
+                        <div class="tf-options">
+                            <div class="tf-option">
+                                <input type="radio" name="tfAnswer" value="true" id="tfTrue">
+                                <label for="tfTrue">D (Doğru)</label>
+                            </div>
+                            <div class="tf-option">
+                                <input type="radio" name="tfAnswer" value="false" id="tfFalse">
+                                <label for="tfFalse">Y (Yanlış)</label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="essayOptions" class="form-group" style="display: none;">
+                        <label>Cevap Alanı Boyutu:</label>
+                        <div class="space-control">
+                            <label>Satır sayısı:</label>
+                            <input type="number" id="answerLines" min="1" max="20" value="5" style="width: 80px;">
+                        </div>
+                    </div>
+
+                    <div id="fillOptions" class="form-group" style="display: none;">
+                        <label for="fillAnswer">Boşluk Doldurma Cevabı:</label>
+                        <input type="text" id="fillAnswer" placeholder="Doğru cevabı buraya yazın..." class="fill-answer-input">
+                    </div>
+
+                    <button class="btn btn-primary" onclick="addQuestion()">Soru Ekle</button>
+                </div>
+
+                <div class="questions-list">
+                    <h2>Eklenen Sorular</h2>
+                    <div id="questionsList"></div>
+                </div>
+
+                <div class="form-section">
+                    <h2>Sınavı İndir</h2>
+                    <button class="btn btn-primary" onclick="exportToAdvancedPDF()">Gelişmiş PDF İndir</button>
+                    <button class="btn btn-primary" onclick="exportToHTML()">HTML İndir</button>
+                    <button class="btn" onclick="printExam()">Yazdır</button>
+                    <button class="btn" onclick="exportAnswerKeyPDF()">Cevap Anahtarı PDF İndir</button>
+                    <button class="btn" onclick="exportAnswerKeyPNG()">Cevap Anahtarı PNG İndir</button>
+                    <button class="btn btn-danger" onclick="clearAll()">Tümünü Temizle</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="right-panel">
+            <div class="preview-header">
+                Sınav Önizlemesi
+            </div>
+            <div class="exam-preview" id="examPreview">
+                <div class="exam-header">
+                    <div style="font-size: 12px; font-weight: bold; margin-bottom: 10px;" id="previewSchool"></div>
+                    <div class="exam-title" id="previewTitle"></div>
+                    <div class="exam-info">
+                        <div>
+                            <div>Sınıf: <span id="previewClass"></span></div>
+                            <div>Tarih: <span id="previewDate"></span></div>
+                        </div>
+                        <div class="student-info">
+                            <div>Adı Soyadı: _______________________________</div>
+                            <div>Numarası: ____________</div>
+                        </div>
+                    </div>
+                </div>
+                <div id="previewQuestions">
+                    <p style="text-align: center; color: #999; font-style: italic;">Henüz soru eklenmemiş</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="signature">
+        Yapımcı: Yekta - © 2025 Tüm hakları saklıdır
+    </div>
+
+    <script>
+        /*
+         * Sınav Sorusu Hazırlama Programı
+         * Copyright (c) 2025 Yekta
+         * Tüm hakları saklıdır. Bu yazılım MIT lisansı altında korunmaktadır.
+         * Lisans dosyasını okuyunuz: LICENSE
+         */
+        let questions = [];
+        let questionCounter = 1;
+
+        function toggleOptions() {
+            const questionType = document.getElementById('questionType').value;
+            const multipleOptions = document.getElementById('multipleOptions');
+            const trueFalseOptions = document.getElementById('trueFalseOptions');
+            const essayOptions = document.getElementById('essayOptions');
+            const fillOptions = document.getElementById('fillOptions');
+            
+            multipleOptions.style.display = 'none';
+            trueFalseOptions.style.display = 'none';
+            essayOptions.style.display = 'none';
+            fillOptions.style.display = 'none';
+            
+            if (questionType === 'multiple') {
+                multipleOptions.style.display = 'block';
+            } else if (questionType === 'truefalse') {
+                trueFalseOptions.style.display = 'block';
+            } else if (questionType === 'essay') {
+                essayOptions.style.display = 'block';
+            } else if (questionType === 'fill') {
+                fillOptions.style.display = 'block';
+            }
+        }
+
+        function formatDate(dateString) {
+            if (!dateString) return '';
+            
+            const date = new Date(dateString);
+            const day = date.getDate();
+            const months = [
+                'Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran',
+                'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'
+            ];
+            const month = months[date.getMonth()];
+            const year = date.getFullYear();
+            
+            return `${day} ${month} ${year}`;
+        }
+
+        function addQuestion() {
+            const questionText = document.getElementById('questionText').value.trim();
+            const questionType = document.getElementById('questionType').value;
+            const questionPoints = document.getElementById('questionPoints').value || 10;
+            const questionImageFile = document.getElementById('questionImage').files[0];
+
+            if (!questionText) {
+                alert('Lütfen soru metnini girin!');
+                return;
+            }
+
+            const question = {
+                id: questionCounter++,
+                text: questionText,
+                type: questionType,
+                points: questionPoints,
+                image: null
+            };
+
+            if (questionImageFile) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    question.image = e.target.result;
+                    processQuestion(question);
+                };
+                reader.readAsDataURL(questionImageFile);
+            } else {
+                processQuestion(question);
+            }
+        }
+
+        function processQuestion(question) {
+            if (question.type === 'multiple') {
+                const optionA = document.getElementById('optionA').value.trim();
+                const optionB = document.getElementById('optionB').value.trim();
+                const optionC = document.getElementById('optionC').value.trim();
+                const optionD = document.getElementById('optionD').value.trim();
+                const correctAnswer = document.querySelector('input[name="correctAnswer"]:checked');
+
+                if (!optionA || !optionB || !optionC || !optionD) {
+                    alert('Lütfen tüm seçenekleri doldurun!');
+                    return;
+                }
+
+                if (!correctAnswer) {
+                    alert('Lütfen doğru cevabı seçin!');
+                    return;
+                }
+
+                question.options = { A: optionA, B: optionB, C: optionC, D: optionD };
+                question.correctAnswer = correctAnswer.value;
+            } else if (question.type === 'truefalse') {
+                const tfAnswer = document.querySelector('input[name="tfAnswer"]:checked');
+                if (!tfAnswer) {
+                    alert('Lütfen doğru cevabı seçin!');
+                    return;
+                }
+                question.correctAnswer = tfAnswer.value;
+            } else if (question.type === 'essay') {
+                question.answerLines = document.getElementById('answerLines').value || 5;
+            } else if (question.type === 'fill') {
+                const fillAnswer = document.getElementById('fillAnswer').value.trim();
+                if (!fillAnswer) {
+                    alert('Lütfen boşluk doldurma cevabını girin!');
+                    return;
+                }
+                question.fillAnswer = fillAnswer;
+            }
+
+            questions.push(question);
+            displayQuestions();
+            updatePreview();
+            clearForm();
+        }
+
+        function displayQuestions() {
+            const questionsList = document.getElementById('questionsList');
+            questionsList.innerHTML = '';
+
+            questions.forEach((question, index) => {
+                const questionDiv = document.createElement('div');
+                questionDiv.className = 'question-item';
+                
+                let optionsHTML = '';
+                if (question.type === 'multiple') {
+                    optionsHTML = `
+                        <div style="margin-left: 15px;">
+                            ${Object.entries(question.options).map(([key, value]) => 
+                                `<div style="margin-bottom: 5px; ${question.correctAnswer === key ? 'font-weight: bold; color: green;' : ''}">
+                                    ${key}) ${value} ${question.correctAnswer === key ? '✓' : ''}
+                                </div>`
+                            ).join('')}
+                        </div>
+                    `;
+                } else if (question.type === 'truefalse') {
+                    optionsHTML = `
+                        <div style="margin-left: 15px;">
+                            <div style="margin-bottom: 5px; ${question.correctAnswer === 'true' ? 'font-weight: bold; color: green;' : ''}">
+                                D (Doğru) ${question.correctAnswer === 'true' ? '✓' : ''}
+                            </div>
+                            <div style="margin-bottom: 5px; ${question.correctAnswer === 'false' ? 'font-weight: bold; color: green;' : ''}">
+                                Y (Yanlış) ${question.correctAnswer === 'false' ? '✓' : ''}
+                            </div>
+                        </div>
+                    `;
+                } else if (question.type === 'essay') {
+                    optionsHTML = `<div style="margin-left: 15px; color: #666;">Açık uçlu soru (${question.answerLines} satır)</div>`;
+                } else if (question.type === 'fill') {
+                    optionsHTML = `<div style="margin-left: 15px; color: #666;">Boşluk doldurma - Cevap: <span style="color: green; font-weight: bold;">${question.fillAnswer}</span></div>`;
+                }
+
+                questionDiv.innerHTML = `
+                    <div class="question-header">
+                        <span class="question-number">Soru ${question.id}</span>
+                        <span>${question.points} puan</span>
+                        <button class="btn btn-danger" onclick="removeQuestion(${index})" style="padding: 4px 8px; font-size: 12px;">Sil</button>
+                    </div>
+                    <div style="margin-bottom: 10px;">${question.text}</div>
+                    ${question.image ? `<img src="${question.image}" class="question-image" alt="Soru resmi">` : ''}
+                    ${optionsHTML}
+                `;
+                
+                questionsList.appendChild(questionDiv);
+            });
+        }
+
+        function updatePreview() {
+            // Başlık bilgilerini güncelle
+            document.getElementById('previewSchool').textContent = document.getElementById('schoolName').value || '';
+            document.getElementById('previewTitle').textContent = document.getElementById('examTitle').value || '';
+            document.getElementById('previewClass').textContent = document.getElementById('examClass').value || '';
+            document.getElementById('previewDate').textContent = formatDate(document.getElementById('examDate').value);
+
+            const previewQuestions = document.getElementById('previewQuestions');
+            
+            if (questions.length === 0) {
+                previewQuestions.innerHTML = '<p style="text-align: center; color: #999; font-style: italic;">Henüz soru eklenmemiş</p>';
+                return;
+            }
+
+            let questionsHTML = '';
+            questions.forEach((question) => {
+                questionsHTML += `
+                    <div class="preview-question">
+                        <div class="preview-question-text">${question.id}. ${question.text} (${question.points} puan)</div>
+                        ${question.image ? `<img src="${question.image}" style="max-width: 120px; margin: 8px 0; border: 1px solid #ccc;" alt="Soru resmi">` : ''}
+                `;
+                
+                if (question.type === 'multiple') {
+                    questionsHTML += '<div class="preview-options">';
+                    Object.entries(question.options).forEach(([key, value]) => {
+                        questionsHTML += `<div class="preview-option">${key}) ${value}</div>`;
+                    });
+                    questionsHTML += '</div>';
+                } else if (question.type === 'truefalse') {
+                    questionsHTML += `
+                        <div class="preview-options">
+                            <div class="preview-option">
+                                <span class="tf-circle">D</span> ${question.text.includes('?') ? '' : 'Doğru'}
+                                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                                <span class="tf-circle">Y</span> ${question.text.includes('?') ? '' : 'Yanlış'}
+                            </div>
+                        </div>
+                    `;
+                } else if (question.type === 'essay') {
+                    for (let i = 0; i < question.answerLines; i++) {
+                        questionsHTML += '<div class="answer-space"></div>';
+                    }
+                } else if (question.type === 'fill') {
+                    questionsHTML += '<div class="preview-options"><div class="preview-option">Cevap: ________________________________</div></div>';
+                }
+                
+                questionsHTML += '</div>';
+            });
+
+            previewQuestions.innerHTML = questionsHTML;
+        }
+
+        function removeQuestion(index) {
+            questions.splice(index, 1);
+            displayQuestions();
+            updatePreview();
+        }
+
+        function clearForm() {
+            document.getElementById('questionText').value = '';
+            document.getElementById('questionImage').value = '';
+            document.getElementById('optionA').value = '';
+            document.getElementById('optionB').value = '';
+            document.getElementById('optionC').value = '';
+            document.getElementById('optionD').value = '';
+            document.getElementById('fillAnswer').value = '';
+            document.querySelectorAll('input[name="correctAnswer"]').forEach(input => input.checked = false);
+            document.querySelectorAll('input[name="tfAnswer"]').forEach(input => input.checked = false);
+        }
+
+        function addWatermarkToPDF(doc) {
+            const pageCount = doc.getNumberOfPages();
+            const teacherName = document.getElementById('teacherName').value || '';
+            
+            for (let i = 1; i <= pageCount; i++) {
+                doc.setPage(i);
+                
+                // Logo ve öğretmen bilgisini en alt ortaya ekleme
+                try {
+                    // Logo
+                    doc.addImage('https://demirkolyekta25-pixel.github.io/dershazirlalogo/dershazirla.png', 'PNG', 95, 270, 20, 20);
+                    
+                    // Öğretmen bilgisi logo yanına
+                    if (teacherName) {
+                        doc.setFontSize(10);
+                        doc.setFont('times', 'normal');
+                        doc.text(`Öğretmen: ${teacherName}`, 120, 285);
+                    }
+                } catch (error) {
+                    console.log('Logo eklenemedi:', error);
+                    // Logo eklenemezse sadece öğretmen bilgisini ekle
+                    if (teacherName) {
+                        doc.setFontSize(10);
+                        doc.setFont('times', 'normal');
+                        doc.text(`Öğretmen: ${teacherName}`, 105, 285, { align: 'center' });
+                    }
+                }
+            }
+        }
+
+        function exportToAdvancedPDF() {
+            if (questions.length === 0) {
+                alert('Henüz soru eklenmemiş!');
+                return;
+            }
+
+            // Önizlemeyi klonla ve PDF için hazırla
+            const previewClone = document.getElementById('examPreview').cloneNode(true);
+            previewClone.style.width = '210mm';
+            previewClone.style.padding = '20mm';
+            previewClone.style.background = 'white';
+            previewClone.style.fontFamily = 'Times New Roman, serif';
+            previewClone.style.fontSize = '12px';
+            previewClone.style.lineHeight = '1.6';
+            previewClone.style.color = 'black';
+
+            // Geçici div oluştur
+            const tempDiv = document.createElement('div');
+            tempDiv.style.position = 'absolute';
+            tempDiv.style.left = '-9999px';
+            tempDiv.style.width = '210mm';
+            tempDiv.appendChild(previewClone);
+            document.body.appendChild(tempDiv);
+
+            // HTML2Canvas kullanarak önizlemeyi PNG'ye çevir
+            html2canvas(previewClone, {
+                scale: 2,
+                useCORS: true,
+                allowTaint: true,
+                backgroundColor: '#ffffff',
+                width: 794,
+                height: 1123
+            }).then(canvas => {
+                const { jsPDF } = window.jspdf;
+                const pdf = new jsPDF('p', 'mm', 'a4');
+                
+                const imgData = canvas.toDataURL('image/png');
+                const imgWidth = 210;
+                const imgHeight = (canvas.height * imgWidth) / canvas.width;
+                
+                pdf.addImage(imgData, 'PNG', 0, 0, imgWidth, imgHeight);
+                
+                // Watermark ve öğretmen bilgisi ekle
+                addWatermarkToPDF(pdf);
+                
+                const examTitle = document.getElementById('examTitle').value || 'Sınav';
+                pdf.save(`${examTitle}_Gelismis.pdf`);
+                
+                // Geçici div'i temizle
+                document.body.removeChild(tempDiv);
+            }).catch(error => {
+                console.log('HTML2Canvas hatası, basit PDF oluşturuluyor:', error);
+                document.body.removeChild(tempDiv);
+                exportToSimplePDF();
+            });
+        }
+
+        function exportAnswerKeyPDF() {
+            if (questions.length === 0) {
+                alert('Henüz soru eklenmemiş!');
+                return;
+            }
+
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF();
+            
+            const schoolName = document.getElementById('schoolName').value || '';
+            const examTitle = document.getElementById('examTitle').value || 'Sınav';
+            const teacherName = document.getElementById('teacherName').value || '';
+            
+            // Başlık
+            let yPos = 20;
+            if (schoolName) {
+                doc.setFontSize(14);
+                doc.setFont('times', 'bold');
+                doc.text(schoolName, 105, yPos, { align: 'center' });
+                yPos += 15;
+            }
+            doc.setFontSize(16);
+            doc.setFont('times', 'bold');
+            doc.text(`${examTitle} - CEVAP ANAHTARI`, 105, yPos, { align: 'center' });
+            
+            doc.setLineWidth(0.5);
+            doc.line(20, 35, 190, 35);
+            
+            let yPosition = 50;
+            doc.setFontSize(12);
+            doc.setFont('times', 'normal');
+            
+            questions.forEach((question) => {
+                if (yPosition > 250) {
+                    doc.addPage();
+                    yPosition = 25;
+                }
+                
+                let answer = '';
+                if (question.type === 'multiple') {
+                    answer = `${question.correctAnswer}) ${question.options[question.correctAnswer]}`;
+                } else if (question.type === 'truefalse') {
+                    answer = question.correctAnswer === 'true' ? 'D (Doğru)' : 'Y (Yanlış)';
+                } else if (question.type === 'essay') {
+                    answer = 'Açık uçlu soru';
+                } else if (question.type === 'fill') {
+                    answer = question.fillAnswer || 'Cevap girilmemiş';
+                }
+                
+                doc.setFont('times', 'bold');
+                doc.text(`Soru ${question.id}:`, 20, yPosition);
+                doc.setFont('times', 'normal');
+                doc.text(answer, 50, yPosition);
+                doc.text(`(${question.points} puan)`, 160, yPosition);
+                
+                yPosition += 10;
+            });
+
+            // Watermark ve öğretmen bilgisi ekle
+            addWatermarkToPDF(doc);
+            
+            doc.save(`${examTitle}_CevapAnahtari.pdf`);
+        }
+
+        function exportAnswerKeyPNG() {
+            if (questions.length === 0) {
+                alert('Henüz soru eklenmemiş!');
+                return;
+            }
+
+            // Cevap anahtarı HTML'i oluştur
+            const schoolName = document.getElementById('schoolName').value || '';
+            const examTitle = document.getElementById('examTitle').value || 'Sınav';
+            const teacherName = document.getElementById('teacherName').value || '';
+            
+            let answerKeyHTML = `
+                <div style="width: 600px; padding: 40px; background: white; font-family: 'Times New Roman', serif;">
+                    <div style="text-align: center; margin-bottom: 30px; border-bottom: 2px solid #000; padding-bottom: 20px;">
+                        ${schoolName ? `<h1 style="margin: 0 0 15px 0; font-size: 16px;">${schoolName}</h1>` : ''}
+                        <h2 style="margin: 0; font-size: 18px;">${examTitle}</h2>
+                        <h3 style="margin: 10px 0 0 0; color: #666;">CEVAP ANAHTARI</h3>
+                    </div>
+            `;
+
+            questions.forEach((question) => {
+                let answer = '';
+                if (question.type === 'multiple') {
+                    answer = `${question.correctAnswer}) ${question.options[question.correctAnswer]}`;
+                } else if (question.type === 'truefalse') {
+                    answer = question.correctAnswer === 'true' ? 'D (Doğru)' : 'Y (Yanlış)';
+                } else if (question.type === 'essay') {
+                    answer = 'Açık uçlu soru';
+                } else if (question.type === 'fill') {
+                    answer = question.fillAnswer || 'Cevap girilmemiş';
+                }
+
+                answerKeyHTML += `
+                    <div style="display: flex; justify-content: space-between; align-items: center; padding: 10px; margin-bottom: 5px; background: #f9f9f9; border: 1px solid #ddd;">
+                        <span style="font-weight: bold;">Soru ${question.id}</span>
+                        <span style="color: #2c5aa0; font-weight: bold;">${answer}</span>
+                        <span style="color: #666; font-size: 12px;">${question.points} puan</span>
+                    </div>
+                `;
+            });
+
+            answerKeyHTML += `
+                    <div style="text-align: center; margin-top: 20px; display: flex; align-items: center; justify-content: center; gap: 15px;">
+                        <img src="https://demirkolyekta25-pixel.github.io/dershazirlalogo/dershazirla.png" alt="Logo" style="width: 40px; height: 40px; opacity: 0.7;">
+                        ${teacherName ? `<span style="font-size: 12px; color: #666;">Öğretmen: ${teacherName}</span>` : ''}
+                    </div>
+                </div>
+            `;
+
+            // Geçici div oluştur
+            const tempDiv = document.createElement('div');
+            tempDiv.innerHTML = answerKeyHTML;
+            tempDiv.style.position = 'absolute';
+            tempDiv.style.left = '-9999px';
+            document.body.appendChild(tempDiv);
+
+            // HTML2Canvas kullanarak PNG'ye çevir
+            html2canvas(tempDiv.firstChild, {
+                scale: 2,
+                useCORS: true,
+                allowTaint: true,
+                backgroundColor: '#ffffff'
+            }).then(canvas => {
+                // PNG olarak indir
+                const link = document.createElement('a');
+                link.download = `${examTitle}_CevapAnahtari.png`;
+                link.href = canvas.toDataURL();
+                link.click();
+                
+                // Geçici div'i temizle
+                document.body.removeChild(tempDiv);
+            });
+        }
+
+        function exportToHTML() {
+            if (questions.length === 0) {
+                alert('Henüz soru eklenmemiş!');
+                return;
+            }
+
+            const schoolName = document.getElementById('schoolName').value || '';
+            const examTitle = document.getElementById('examTitle').value || 'Sınav';
+            const examClass = document.getElementById('examClass').value || '';
+            const examDate = formatDate(document.getElementById('examDate').value);
+            const teacherName = document.getElementById('teacherName').value || '';
+
+            let htmlContent = `
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>${examTitle}</title>
+    <style>
+        body {
+            font-family: 'Times New Roman', serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 40px 20px;
+            background: white;
+            color: black;
+            line-height: 1.6;
+        }
+        .exam-header {
+            text-align: center;
+            margin-bottom: 40px;
+            border-bottom: 3px double #000;
+            padding-bottom: 20px;
+        }
+        .exam-title {
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 20px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        .exam-info {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            font-size: 12px;
+        }
+        .student-info {
+            text-align: right;
+        }
+        .question {
+            margin-bottom: 25px;
+            page-break-inside: avoid;
+        }
+        .question-text {
+            font-weight: bold;
+            margin-bottom: 15px;
+            font-size: 13px;
+        }
+        .options {
+            margin-left: 30px;
+            font-size: 12px;
+        }
+        .option {
+            margin-bottom: 10px;
+            line-height: 1.8;
+        }
+        .answer-space {
+            border-bottom: 1px solid #333;
+            margin: 10px 0;
+            height: 25px;
+        }
+        .question-image {
+            max-width: 300px;
+            margin: 15px 0;
+            border: 1px solid #ccc;
+        }
+        .teacher-footer {
+            text-align: center;
+            margin-top: 40px;
+            font-size: 12px;
+            color: #666;
+        }
+        .logo-watermark {
+            text-align: center;
+            margin-top: 20px;
+        }
+        .logo-watermark img {
+            width: 40px;
+            height: 40px;
+            opacity: 0.7;
+        }
+        .tf-circle {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 25px;
+            height: 25px;
+            border: 2px solid #333;
+            border-radius: 50%;
+            font-weight: bold;
+            margin-right: 10px;
+        }
+        @media print {
+            body { margin: 0; padding: 20px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="exam-header">
+        ${schoolName ? `<div style="font-size: 14px; font-weight: bold; margin-bottom: 15px;">${schoolName}</div>` : ''}
+        <div class="exam-title">${examTitle}</div>
+        <div class="exam-info">
+            <div>
+                <div>Sınıf: ${examClass}</div>
+                <div>Tarih: ${examDate}</div>
+            </div>
+            <div class="student-info">
+                <div>Adı Soyadı: _______________________________</div>
+                <div>Numarası: ____________</div>
+            </div>
+        </div>
+    </div>
+`;
+
+            questions.forEach((question) => {
+                htmlContent += `
+    <div class="question">
+        <div class="question-text">${question.id}. ${question.text} (${question.points} puan)</div>
+        ${question.image ? `<img src="${question.image}" class="question-image" alt="Soru resmi">` : ''}
+`;
+                
+                if (question.type === 'multiple') {
+                    htmlContent += '<div class="options">';
+                    Object.entries(question.options).forEach(([key, value]) => {
+                        htmlContent += `<div class="option">${key}) ${value}</div>`;
+                    });
+                    htmlContent += '</div>';
+                } else if (question.type === 'truefalse') {
+                    htmlContent += `
+                        <div class="options">
+                            <div class="option">
+                                <span class="tf-circle">D</span>
+                                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                                <span class="tf-circle">Y</span>
+                            </div>
+                        </div>
+                    `;
+                } else if (question.type === 'essay') {
+                    for (let i = 0; i < question.answerLines; i++) {
+                        htmlContent += '<div class="answer-space"></div>';
+                    }
+                } else if (question.type === 'fill') {
+                    htmlContent += '<div class="options"><div class="option">Cevap: ________________________________</div></div>';
+                }
+                
+                htmlContent += '</div>';
+            });
+
+            htmlContent += `
+    <div class="logo-watermark">
+        <img src="https://demirkolyekta25-pixel.github.io/dershazirlalogo/dershazirla.png" alt="Logo">
+        ${teacherName ? `<span style="margin-left: 15px; font-size: 12px; color: #666;">Öğretmen: ${teacherName}</span>` : ''}
+    </div>
+</body>
+</html>`;
+
+            // HTML dosyasını indir
+            const blob = new Blob([htmlContent], { type: 'text/html' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `${examTitle}.html`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+
+        function printExam() {
+            if (questions.length === 0) {
+                alert('Henüz soru eklenmemiş!');
+                return;
+            }
+            window.print();
+        }
+
+        function clearAll() {
+            if (confirm('Tüm sorular silinecek. Emin misiniz?')) {
+                questions = [];
+                questionCounter = 1;
+                displayQuestions();
+                updatePreview();
+            }
+        }
+
+        // Form değişikliklerini dinle
+        document.getElementById('schoolName').addEventListener('input', updatePreview);
+        document.getElementById('examTitle').addEventListener('input', updatePreview);
+        document.getElementById('examClass').addEventListener('input', updatePreview);
+        document.getElementById('examDate').addEventListener('input', updatePreview);
+        document.getElementById('teacherName').addEventListener('input', updatePreview);
+
+        // Sayfa yüklendiğinde
+        document.addEventListener('DOMContentLoaded', function() {
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('examDate').value = today;
+            updatePreview();
+        });
+    </script>
+</body>
+</html>
+
